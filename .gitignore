@@ -81,7 +81,7 @@ target/
 .jupyter
 .jupyter_runtime
 .ipynb_checkpoints
-notebooks/settings.yml
+notebooks/diagnostics.yml
 notebooks/_toc.yml
 
 
@@ -224,3 +224,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# NetCDF files
+*.nc
