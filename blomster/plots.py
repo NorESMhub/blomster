@@ -42,7 +42,7 @@ def plot_map2d(lon, lat, var, proj='PlateCarree', norm=None, cmap=mpl.colormaps[
     gl.ylocator = mpl.ticker.FixedLocator(range(-90,90,30))
 
     # Add colorbar
-    cb = fig.colorbar(pm, ax=ax, fraction=0.2, shrink=0.4, label='[yr]')
+    cb = fig.colorbar(pm, ax=ax, fraction=0.2, shrink=0.6, label='[yr]')
     cb.set_label(label=var.units, size=14)
     cb.ax.tick_params(labelsize=12)
 
