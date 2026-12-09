@@ -13,21 +13,24 @@ from pyprojroot import here
 # Get project root
 root_path = Path(here())
 
+# read recipe.yml
 yaml=YAML()
 with open(root_path.joinpath('recipe.yml')) as f:
     cfg = yaml.load(f)
-    experiment = cfg["experiment"]
-    workdir = cfg["workdir"]
 
-    caseid = experiment["caseid"]
-    input_root = experiment["input_root"]
-    year_start = experiment["year_start"]
-    year_end = experiment["year_end"]
+    work_root = cfg["blomster"]["work_root"]
+    overwrite = cfg["blomster"]["overwrite"]
 
-    work_root = workdir["work_root"]
-    overwrite = workdir["overwrite"]
+    caseid = cfg["experiment"]["caseid"]
+    input_root = cfg["experiment"]["input_root"]
+    year_start = cfg["experiment"]["year_start"]
+    year_end = cfg["experiment"]["year_end"]
 
     variables = cfg["variables"]
+
+# make leading zeros
+yyyy1 = f"{year_start:04d}"
+yyyy2 = f"{year_end:04d}"
     
 # define the frequency mapping for each tag
 freq={"hy": "yearly", "hm": "monthly",
@@ -36,14 +39,15 @@ freq={"hy": "yearly", "hm": "monthly",
 realm = {
     "blom": "ocn",
     "cice": "ice",
+    "micom": "ocn",
 }
 
 # Save generated climatology information to a YAML file
-settings_file = "notebooks/settings.yml"
-with open(root_path.joinpath(settings_file), "r") as f:
-    settings = yaml.load(f)
+diagnostics_file = "notebooks/diagnostics.yml"
+with open(root_path.joinpath(diagnostics_file), "r") as f:
+    diagnostics = yaml.load(f)
 
-settings["climos"] = {
+diagnostics["climos"] = {
     "blom": {
         "hy": {},
         "hm": {},
@@ -55,7 +59,7 @@ settings["climos"] = {
         "h1": {},
     }
 }
-settings["timeseries"] = copy.deepcopy(settings["climos"])
+diagnostics["timeseries"] = copy.deepcopy(diagnostics["climos"])
 
 # Common configuration based on your ncclimo output
 suffix = "climo.nc"
@@ -81,10 +85,19 @@ for model, tags in variables.items():       # model: [blom, cice]
             continue
         print("----------------------------------")
         print(f"Process: {model}, {tag}, {climo}")
+
+        # test model tag, blom or micom
+        mdl_nm = model
+        if model == 'blom':
+            data_path = Path(input_root).joinpath(f"{caseid}/{realm[model]}/hist")
+            file_pattern = f"{caseid}.blom.{tag}_{yyyy1}*.nc"
+            if not any(data_path.glob(file_pattern)):
+                file_pattern = f"{caseid}.micom.{tag}_{yyyy1}*.nc"
+                mdl_nm = 'micom'
         # ncclimo arguments
         args = [
-            "nco/ncclimo",
-            "-m", model,
+            "utils/ncclimo",
+            "-m", mdl_nm,
             "-h", tag,
             f"--clm_md={freq[tag]}",
             "-c", cfg['experiment']['caseid'],
@@ -94,7 +107,7 @@ for model, tags in variables.items():       # model: [blom, cice]
             "-e", str(year_end),
             "-v", ",".join(climo),
             "-p", "background",
-            "-j", "12"              
+            "-j", "6"              
         ]
 
         if overwrite is True:
@@ -120,21 +133,21 @@ for model, tags in variables.items():       # model: [blom, cice]
 
         # Monthly files (01 to 12)
         for i in range(1, 13):
-            m = f"{i:02d}"
+            mm = f"{i:02d}"
             mth = calendar.month_abbr[i].upper()
-            fname = f"{caseid}_{m}_{year_start}{m}_{year_end}{m}_{suffix}"
-            settings['climos'][model][tag][mth] = f"{work_root}/{caseid}/{model}.{tag}/{fname}"
+            fname = f"{caseid}_{mm}_{yyyy1}{mm}_{yyyy2}{mm}_{suffix}"
+            diagnostics['climos'][model][tag][mth] = f"{work_root}/{caseid}/{model}.{tag}/{fname}"
         
         # Seasonal files
         for climo_period, (start_m, end_m) in seasons_meta.items():
-            fname = f"{caseid}_{climo_period}_{year_start}{start_m}_{year_end}{end_m}_{suffix}"
-            settings['climos'][model][tag][climo_period] = f"{work_root}/{caseid}/{model}.{tag}/{fname}"
+            fname = f"{caseid}_{climo_period}_{yyyy1}{start_m}_{yyyy2}{end_m}_{suffix}"
+            diagnostics['climos'][model][tag][climo_period] = f"{work_root}/{caseid}/{model}.{tag}/{fname}"
 
         # ANN files
         start_m, end_m = seasons_meta["ANN"]
-        fname = f"{caseid}_ANN_{year_start}{start_m}_{year_end}{end_m}_{suffix}"
-        settings['climos'][model][tag]['ANN'] = f"{work_root}/{caseid}/{model}.{tag}/{fname}"
+        fname = f"{caseid}_ANN_{yyyy1}{start_m}_{yyyy2}{end_m}_{suffix}"
+        diagnostics['climos'][model][tag]['ANN'] = f"{work_root}/{caseid}/{model}.{tag}/{fname}"
 
 # Write the structure to a YAML file
-with open(root_path.joinpath(settings_file), "w") as f:
-    yaml.dump(settings, f)
+with open(root_path.joinpath(diagnostics_file), "w") as f:
+    yaml.dump(diagnostics, f)
