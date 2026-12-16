@@ -9,7 +9,7 @@ blomster:
 # ------------------------------------------------------------
 cache:
   root: /scratch/yanchun/blomster
-  num_of_threads: 4
+  num_of_threads: 2
   # overwrite cached climatologies and time series, True/False
 # overwrite: true
   overwrite: false
@@ -25,12 +25,19 @@ jupyterbook:
 # ------------------------------------------------------------
 experiments:
   test:
-    nHistGHGGaxg.LM.nor30b28.r1i1p1f1.010.20261030:
+    nHistGHGGaxg.LM.nor30b29a.r1i1p1f1.026.20261118:
       alias: historical
       input_root  : /nird/datalake/NS9560K/noresm3/cases
       grid_label  : tnx1v4
-      year_start  : 1950
-      year_end    : 1969
+      year_start  : 2002
+      year_end    : 2021
+
+##   nHistGHGGaxg.LM.nor30b28.r1i1p1f1.010.20261030:
+#     alias: historical
+#     input_root  : /nird/datalake/NS9560K/noresm3/cases
+#     grid_label  : tnx1v4
+#     year_start  : 1950
+#     year_end    : 1969
 
 #   n1850GHGGaxg.LM.nor30b28.011.20261102:
 #     alias: piControl
@@ -39,28 +46,41 @@ experiments:
 #     year_start  : 201
 #     year_end    : 220
 
+#   n1850GHGGaxg.LM.nor30b29.017.20261109:
+#     alias: piControl
+#     input_root  : /nird/datalake/NS9560K/noresm3/cases
+#     grid_label  : tnx1v4
+#     year_start  : 401   # last 20 years of piControl
+#     year_end    : 420
+
   control:
-    n1850GHGGaxg.LM.nor30b27.002.20261016:
+#   n1850GHGGaxg.LM.nor30b27.002.20261016:
+#     alias: piControl
+#     input_root  : /nird/datalake/NS9560K/noresm3/cases
+#     grid_label  : tnx1v4
+#     year_start  : 101     # first year for branch historical
+#     year_end    : 120     # first 20 years
+ 
+    n1850GHGGaxg.LM.nor30b29.017.20261109:
       alias: piControl
       input_root  : /nird/datalake/NS9560K/noresm3/cases
       grid_label  : tnx1v4
-      year_start  : 131
-      year_end    : 150
+      year_start  : 253
+      year_end    : 272
 
-#   n1850esmGHGGaxg.LM.nor30b27.003.20261024:
+#   n1850esmGHGGaxg.LM.nor30b29a.024.20261116:
 #     alias: esm-piControl
 #     input_root  : /nird/datalake/NS9560K/noresm3/cases
 #     grid_label  : tnx1v4
-#     year_start  : 101
-#     year_end    : 130
+#     year_start  : 401
+#     year_end    : 420
 
-#   nHistEsmGHGGaxg.LM.nor30b28.008.20261029:
-#     alias: esm-hist
-#     input_root  : /nird/datalake/NS9560K/noresm3/cases
-#     grid_label  : tnx1v4
-#     year_start  : 101
-#     year_end    : 130
-
+    nHistEsmGHGGaxg.LM.nor30b28.008.20261029:
+      alias: esm-hist
+      input_root  : /nird/datalake/NS9560K/noresm3/cases
+      grid_label  : tnx1v4
+      year_start  : 2002
+      year_end    : 2021
 
 #   N1850frc2_f09_tn14_20191012:
 #     alias: more
