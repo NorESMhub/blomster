@@ -98,6 +98,7 @@ def main():
     _, diagnostics = load_yaml(diagnostics_path)
     diagnostics["diagnostics"] = {'test': {}, 'control': {}}
 
+    # initialise diagnostics dictionary
     for group in cfg["experiments"]:
         if not isinstance(cfg["experiments"][group], dict):
             continue
@@ -199,7 +200,35 @@ def main():
                         str(num_of_threads),
                     ]
 
-                    if overwrite:
+
+                    # mutable dictionary type climo_entries, which will update diagnostics automatically
+                    climo_entries = diagnostics["diagnostics"][group][caseid]["climos"][model][tag]
+
+                    exist_flag = True
+                    for month_number in range(1, 13):
+                        month = f"{month_number:02d}"
+                        month_name = calendar.month_abbr[month_number].upper()
+                        filename = (
+                            f"{caseid}_{month}_{yyyy1}{month}_"
+                            f"{yyyy2}{month}_climo.nc"
+                        )
+                        climo_entries[month_name] = str(output_path / filename)
+                        if not (output_path / filename).exists():
+                            exist_flag = False
+
+                    for period, (start_month, end_month) in SEASONS.items():
+                        filename = (
+                            f"{caseid}_{period}_{yyyy1}{start_month}_"
+                            f"{yyyy2}{end_month}_climo.nc"
+                        )
+                        climo_entries[period] = str(output_path / filename)
+                        if not (output_path / filename).exists():
+                            exist_flag = False
+
+                    print(f"{caseid}:{model}:{tag}")
+                    if overwrite is False and exist_flag is True:
+                        print("Skip computing existing climatologies.")
+                    else:
                         print(" ".join(args))
                         process = subprocess.run(
                             args,
@@ -216,26 +245,6 @@ def main():
                                 f"(exit {process.returncode}):\n{process.stdout}"
                             )
                         print("Climatology generated successfully.")
-                    else:
-                        print("Skip computing existing climatologies.")
-
-                    climo_entries = diagnostics["diagnostics"][group][caseid]["climos"][model][tag]
-
-                    for month_number in range(1, 13):
-                        month = f"{month_number:02d}"
-                        month_name = calendar.month_abbr[month_number].upper()
-                        filename = (
-                            f"{caseid}_{month}_{yyyy1}{month}_"
-                            f"{yyyy2}{month}_climo.nc"
-                        )
-                        climo_entries[month_name] = str(output_path / filename)
-
-                    for period, (start_month, end_month) in SEASONS.items():
-                        filename = (
-                            f"{caseid}_{period}_{yyyy1}{start_month}_"
-                            f"{yyyy2}{end_month}_climo.nc"
-                        )
-                        climo_entries[period] = str(output_path / filename)
 
     atomic_dump_yaml(yaml, diagnostics_path, diagnostics)
 
