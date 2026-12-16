@@ -113,7 +113,7 @@ python configure.py
 python compute_climo.py
 
 # build the book
-jupyter-book clean notebooks --all
+jupyter-book clean . --all
 jupyter-book build --config ./_config.yml -qq -n notebooks
 
 # Backup configs
